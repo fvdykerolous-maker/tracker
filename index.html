@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Habit Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     WELCOME / LOADING SCREEN
+══════════════════════════════════════════ -->
+<div id="welcome-screen">
+  <div class="welcome-content">
+    <div class="welcome-logo">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <rect width="64" height="64" rx="16" fill="var(--accent)"/>
+        <path d="M16 32L26 42L48 20" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1 class="welcome-title">HABIT<span class="accent">.OS</span></h1>
+    <p class="welcome-subtitle">Your intelligent self-improvement system</p>
+    <div class="welcome-loader">
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+      <span class="loader-text">Initializing system...</span>
+    </div>
+  </div>
+  <div class="welcome-particles" id="particles"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CONFETTI CANVAS
+══════════════════════════════════════════ -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ══════════════════════════════════════════
+     MAIN APP WRAPPER
+══════════════════════════════════════════ -->
+<div id="app" class="hidden">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+          <rect width="64" height="64" rx="14" fill="var(--accent)"/>
+          <path d="M16 32L26 42L48 20" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">HABIT<span class="accent">.OS</span></span>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- User Profile -->
+    <div class="user-profile">
+      <div class="avatar" id="user-avatar">
+        <span id="avatar-initials">JS</span>
+        <div class="avatar-level" id="avatar-level-badge">1</div>
+      </div>
+      <div class="user-info">
+        <div class="user-name" id="user-name-display">John Smith</div>
+        <div class="user-xp">
+          <span class="xp-label">XP</span>
+          <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+          <span class="xp-value" id="xp-display">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav-menu">
+      <button class="nav-item active" data-view="dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="habits">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        <span>Habits</span>
+      </button>
+      <button class="nav-item" data-view="analytics">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analytics</span>
+      </button>
+      <button class="nav-item" data-view="mood">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        <span>Mood</span>
+      </button>
+      <button class="nav-item" data-view="goals">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Goals</span>
+      </button>
+      <button class="nav-item" data-view="journal">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        <span>Journal</span>
+      </button>
+      <button class="nav-item" data-view="achievements">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>Achievements</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item" data-view="settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="page-title-area">
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <p class="page-subtitle" id="page-subtitle">Welcome back — let's build better habits.</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="date-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="current-date-display"></span>
+        </div>
+        <button class="icon-btn" id="theme-toggle" title="Toggle theme (T)">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <button class="icon-btn" id="sound-toggle" title="Toggle sound">
+          <svg class="sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+          <svg class="sound-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button class="icon-btn" id="export-btn" title="Export data">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════════
+         VIEW: DASHBOARD
+    ══════════════════════════════════ -->
+    <section class="view active" id="view-dashboard">
+
+      <!-- Stat Cards Row -->
+      <div class="stats-row">
+        <div class="stat-card" id="sc-streak">
+          <div class="stat-icon accent-bg">🔥</div>
+          <div class="stat-body">
+            <div class="stat-value" id="sc-streak-val">0</div>
+            <div class="stat-label">Best Streak</div>
+          </div>
+          <div class="stat-trend up" id="sc-streak-trend">+0%</div>
+        </div>
+        <div class="stat-card" id="sc-completed">
+          <div class="stat-icon accent-bg">✅</div>
+          <div class="stat-body">
+            <div class="stat-value" id="sc-completed-val">0</div>
+            <div class="stat-label">Completed Today</div>
+          </div>
+          <div class="stat-trend" id="sc-completed-trend">0%</div>
+        </div>
+        <div class="stat-card" id="sc-consistency">
+          <div class="stat-icon accent-bg">📈</div>
+          <div class="stat-body">
+            <div class="stat-value" id="sc-consistency-val">0%</div>
+            <div class="stat-label">Consistency</div>
+          </div>
+          <div class="stat-trend up" id="sc-consistency-trend">+0%</div>
+        </div>
+        <div class="stat-card" id="sc-xp">
+          <div class="stat-icon accent-bg">⚡</div>
+          <div class="stat-body">
+            <div class="stat-value" id="sc-xp-val">0</div>
+            <div class="stat-label">Total XP</div>
+          </div>
+          <div class="stat-trend up">Level <span id="sc-level-val">1</span></div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="glass-card chart-card wide">
+          <div class="card-header">
+            <h3 class="card-title">Daily Progress</h3>
+            <div class="card-badge" id="daily-avg-badge">This Month</div>
+          </div>
+          <div class="chart-wrap"><canvas id="dailyChart"></canvas></div>
+        </div>
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <h3 class="card-title">Overall Stats</h3>
+          </div>
+          <div class="donut-wrap">
+            <canvas id="donutChart"></canvas>
+            <div class="donut-center">
+              <div class="donut-pct" id="donut-pct">0%</div>
+              <div class="donut-label">Done</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item"><span class="dot accent-dot"></span> Completed <b id="leg-completed">0</b></div>
+            <div class="legend-item"><span class="dot muted-dot"></span> Remaining <b id="leg-remaining">0</b></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insight Cards + Heatmap -->
+      <div class="insights-heatmap-row">
+        <!-- AI Insight Cards -->
+        <div class="glass-card insights-card">
+          <div class="card-header">
+            <h3 class="card-title">✨ Smart Insights</h3>
+          </div>
+          <div class="insights-list" id="insights-list">
+            <div class="insight-item">
+              <div class="insight-icon">🧠</div>
+              <div class="insight-text">Start tracking habits to unlock insights!</div>
+            </div>
+          </div>
+        </div>
+        <!-- Heatmap -->
+        <div class="glass-card heatmap-card">
+          <div class="card-header">
+            <h3 class="card-title">Activity Heatmap</h3>
+            <div class="card-badge" id="heatmap-year-badge">2026</div>
+          </div>
+          <div class="heatmap-grid" id="heatmap-grid"></div>
+          <div class="heatmap-legend">
+            <span>Less</span>
+            <div class="heat-sq h0"></div>
+            <div class="heat-sq h1"></div>
+            <div class="heat-sq h2"></div>
+            <div class="heat-sq h3"></div>
+            <div class="heat-sq h4"></div>
+            <span>More</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Habits Quick View -->
+      <div class="glass-card today-habits-card">
+        <div class="card-header">
+          <h3 class="card-title">Today's Habits</h3>
+          <div class="today-progress-text" id="today-progress-text">0 / 0</div>
+        </div>
+        <div class="today-progress-bar"><div class="today-progress-fill" id="today-progress-fill"></div></div>
+        <div class="today-habits-list" id="today-habits-list">
+          <div class="empty-state">No habits yet. Add some in the Habits tab!</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════
+         VIEW: HABITS
+    ══════════════════════════════════ -->
+    <section class="view" id="view-habits">
+      <div class="habits-toolbar">
+        <div class="month-navigator">
+          <button class="icon-btn" id="prev-month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="month-label" id="month-label">January 2026</span>
+          <button class="icon-btn" id="next-month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <button class="btn-primary" id="add-habit-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Habit
+        </button>
+      </div>
+      <div class="glass-card habits-grid-card">
+        <div class="habits-grid-wrap" id="habits-grid-wrap">
+          <!-- Dynamically rendered -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         VIEW: ANALYTICS
+    ══════════════════════════════════ -->
+    <section class="view" id="view-analytics">
+      <div class="analytics-grid">
+        <!-- Weekly Chart -->
+        <div class="glass-card chart-card wide">
+          <div class="card-header">
+            <h3 class="card-title">Weekly Progress</h3>
+            <div class="card-badge">Last 8 Weeks</div>
+          </div>
+          <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
+        </div>
+        <!-- Monthly Line Chart -->
+        <div class="glass-card chart-card wide">
+          <div class="card-header">
+            <h3 class="card-title">Monthly Trend</h3>
+            <div class="card-badge">This Year</div>
+          </div>
+          <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+        </div>
+        <!-- Per-Habit Analysis -->
+        <div class="glass-card chart-card wide">
+          <div class="card-header">
+            <h3 class="card-title">Per-Habit Analysis</h3>
+            <div class="card-badge" id="analysis-month-badge">This Month</div>
+          </div>
+          <div class="chart-wrap tall"><canvas id="habitBarChart"></canvas></div>
+        </div>
+        <!-- Top Stats -->
+        <div class="glass-card analytics-stats-card">
+          <div class="card-header"><h3 class="card-title">📊 Key Metrics</h3></div>
+          <div class="metrics-list" id="metrics-list">
+            <div class="metric-row"><span>Productivity Score</span><span class="metric-val accent" id="m-productivity">—</span></div>
+            <div class="metric-row"><span>Consistency Score</span><span class="metric-val" id="m-consistency">—</span></div>
+            <div class="metric-row"><span>Best Habit Streak</span><span class="metric-val" id="m-best-streak">—</span></div>
+            <div class="metric-row"><span>Weakest Habit</span><span class="metric-val" id="m-weakest">—</span></div>
+            <div class="metric-row"><span>Strongest Habit</span><span class="metric-val" id="m-strongest">—</span></div>
+            <div class="metric-row"><span>Total Completions</span><span class="metric-val" id="m-total">—</span></div>
+            <div class="metric-row"><span>Days Tracked</span><span class="metric-val" id="m-days">—</span></div>
+          </div>
+        </div>
+        <!-- Top 10 Habits -->
+        <div class="glass-card analytics-stats-card">
+          <div class="card-header"><h3 class="card-title">🏆 Top Daily Habits</h3></div>
+          <div class="top-habits-list" id="top-habits-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         VIEW: MOOD
+    ══════════════════════════════════ -->
+    <section class="view" id="view-mood">
+      <div class="mood-layout">
+        <!-- Today's Mood Input -->
+        <div class="glass-card mood-input-card">
+          <div class="card-header"><h3 class="card-title">How are you today?</h3></div>
+          <div class="mood-sliders">
+            <div class="slider-group">
+              <label>😊 Mood <span class="slider-val" id="mood-val">5</span>/10</label>
+              <input type="range" min="1" max="10" value="5" id="mood-slider" class="mood-range" />
+            </div>
+            <div class="slider-group">
+              <label>⚡ Energy <span class="slider-val" id="energy-val">5</span>/10</label>
+              <input type="range" min="1" max="10" value="5" id="energy-slider" class="mood-range" />
+            </div>
+            <div class="slider-group">
+              <label>🎯 Focus <span class="slider-val" id="focus-val">5</span>/10</label>
+              <input type="range" min="1" max="10" value="5" id="focus-slider" class="mood-range" />
+            </div>
+            <div class="slider-group">
+              <label>😤 Stress <span class="slider-val" id="stress-val">5</span>/10</label>
+              <input type="range" min="1" max="10" value="5" id="stress-slider" class="mood-range" />
+            </div>
+          </div>
+          <button class="btn-primary full-width" id="save-mood-btn">Save Today's Mood</button>
+        </div>
+        <!-- Mood Chart -->
+        <div class="glass-card chart-card">
+          <div class="card-header"><h3 class="card-title">Mood Trends</h3><div class="card-badge">Last 14 Days</div></div>
+          <div class="chart-wrap"><canvas id="moodChart"></canvas></div>
+        </div>
+        <!-- Mood History -->
+        <div class="glass-card mood-history-card">
+          <div class="card-header"><h3 class="card-title">Mood History</h3></div>
+          <div class="mood-history-list" id="mood-history-list">
+            <div class="empty-state">No mood data yet. Start tracking!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         VIEW: GOALS
+    ══════════════════════════════════ -->
+    <section class="view" id="view-goals">
+      <div class="goals-layout">
+        <div class="glass-card goal-input-card">
+          <div class="card-header"><h3 class="card-title">🎯 Set a Goal</h3></div>
+          <div class="goal-form">
+            <input class="input-field" type="text" id="goal-title" placeholder="Goal title..." />
+            <textarea class="input-field" id="goal-desc" placeholder="Description (optional)" rows="2"></textarea>
+            <div class="goal-form-row">
+              <select class="input-field" id="goal-type">
+                <option value="yearly">Yearly</option>
+                <option value="monthly">Monthly</option>
+                <option value="weekly">Weekly</option>
+                <option value="daily">Daily</option>
+              </select>
+              <input class="input-field" type="date" id="goal-deadline" />
+            </div>
+            <button class="btn-primary full-width" id="add-goal-btn">Add Goal</button>
+          </div>
+        </div>
+        <div class="glass-card goals-list-card">
+          <div class="card-header"><h3 class="card-title">Your Goals</h3></div>
+          <div class="goals-list" id="goals-list">
+            <div class="empty-state">No goals yet. Set your first goal!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         VIEW: JOURNAL
+    ══════════════════════════════════ -->
+    <section class="view" id="view-journal">
+      <div class="journal-layout">
+        <div class="glass-card journal-input-card">
+          <div class="card-header">
+            <h3 class="card-title">📔 Daily Journal</h3>
+            <div class="card-badge" id="journal-date-badge"></div>
+          </div>
+          <div class="journal-sections">
+            <div class="journal-section">
+              <label class="journal-label">💭 Reflection / Notes</label>
+              <textarea class="input-field journal-textarea" id="journal-notes" placeholder="What's on your mind today?"></textarea>
+            </div>
+            <div class="journal-section">
+              <label class="journal-label">🙏 Gratitude</label>
+              <textarea class="input-field journal-textarea" id="journal-gratitude" placeholder="What are you grateful for?"></textarea>
+            </div>
+            <div class="journal-section">
+              <label class="journal-label">💡 Lesson Learned</label>
+              <textarea class="input-field journal-textarea" id="journal-lesson" placeholder="What did you learn today?"></textarea>
+            </div>
+            <div class="journal-section">
+              <label class="journal-label">📋 Tomorrow's Plan</label>
+              <textarea class="input-field journal-textarea" id="journal-tomorrow" placeholder="What will you do tomorrow?"></textarea>
+            </div>
+          </div>
+          <button class="btn-primary full-width" id="save-journal-btn">Save Journal Entry</button>
+        </div>
+        <div class="glass-card journal-history-card">
+          <div class="card-header"><h3 class="card-title">Past Entries</h3></div>
+          <div class="journal-entries-list" id="journal-entries-list">
+            <div class="empty-state">No journal entries yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         VIEW: ACHIEVEMENTS
+    ══════════════════════════════════ -->
+    <section class="view" id="view-achievements">
+      <div class="glass-card achievements-header-card">
+        <div class="ach-hero">
+          <div class="ach-hero-icon">🏆</div>
+          <div>
+            <div class="ach-hero-level">Level <span id="ach-level">1</span></div>
+            <div class="ach-hero-xp"><span id="ach-xp">0</span> XP total</div>
+          </div>
+        </div>
+        <div class="xp-bar-big">
+          <div class="xp-bar-fill-big" id="xp-fill-big"></div>
+        </div>
+        <div class="xp-bar-labels">
+          <span>Level <span id="ach-curr-level">1</span></span>
+          <span id="ach-xp-remaining">0 XP to next level</span>
+          <span>Level <span id="ach-next-level">2</span></span>
+        </div>
+      </div>
+      <div class="achievements-grid" id="achievements-grid">
+        <!-- Dynamically rendered -->
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         VIEW: SETTINGS
+    ══════════════════════════════════ -->
+    <section class="view" id="view-settings">
+      <div class="settings-layout">
+        <!-- Profile -->
+        <div class="glass-card settings-card">
+          <div class="card-header"><h3 class="card-title">👤 Profile</h3></div>
+          <div class="settings-group">
+            <label class="settings-label">Your Name</label>
+            <input class="input-field" type="text" id="settings-name" placeholder="Your name" />
+            <button class="btn-secondary" id="save-name-btn">Save Name</button>
+          </div>
+        </div>
+        <!-- Appearance -->
+        <div class="glass-card settings-card">
+          <div class="card-header"><h3 class="card-title">🎨 Appearance</h3></div>
+          <div class="settings-group">
+            <label class="settings-label">Theme</label>
+            <div class="toggle-row">
+              <span>Dark Mode</span>
+              <button class="toggle-btn" id="theme-toggle-settings" role="switch">
+                <div class="toggle-thumb"></div>
+              </button>
+            </div>
+            <label class="settings-label">Accent Color</label>
+            <div class="accent-swatches" id="accent-swatches">
+              <div class="swatch blue active" data-accent="blue"></div>
+              <div class="swatch green" data-accent="green"></div>
+              <div class="swatch gold" data-accent="gold"></div>
+              <div class="swatch purple" data-accent="purple"></div>
+              <div class="swatch red" data-accent="red"></div>
+              <div class="swatch cyan" data-accent="cyan"></div>
+            </div>
+            <label class="settings-label">Animation Speed</label>
+            <select class="input-field" id="animation-speed">
+              <option value="slow">Slow</option>
+              <option value="normal" selected>Normal</option>
+              <option value="fast">Fast</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+        </div>
+        <!-- Data Management -->
+        <div class="glass-card settings-card">
+          <div class="card-header"><h3 class="card-title">💾 Data Management</h3></div>
+          <div class="settings-group">
+            <button class="btn-primary" id="export-json-btn">Export JSON Backup</button>
+            <div class="import-area">
+              <label class="btn-secondary" for="import-file-input">Import JSON Backup</label>
+              <input type="file" id="import-file-input" accept=".json" style="display:none" />
+            </div>
+            <button class="btn-danger" id="reset-data-btn">⚠️ Reset All Data</button>
+          </div>
+        </div>
+        <!-- Keyboard Shortcuts -->
+        <div class="glass-card settings-card">
+          <div class="card-header"><h3 class="card-title">⌨️ Keyboard Shortcuts</h3></div>
+          <div class="shortcuts-list">
+            <div class="shortcut-row"><kbd>T</kbd> Toggle theme</div>
+            <div class="shortcut-row"><kbd>1</kbd>–<kbd>7</kbd> Switch views</div>
+            <div class="shortcut-row"><kbd>N</kbd> Add new habit</div>
+            <div class="shortcut-row"><kbd>Esc</kbd> Close modals</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════
+     MODALS
+══════════════════════════════════ -->
+
+<!-- Add/Edit Habit Modal -->
+<div class="modal-overlay hidden" id="habit-modal-overlay">
+  <div class="modal glass-card" id="habit-modal">
+    <div class="modal-header">
+      <h3 id="habit-modal-title">Add Habit</h3>
+      <button class="modal-close" id="habit-modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="settings-label">Habit Name</label>
+      <input class="input-field" type="text" id="habit-name-input" placeholder="e.g. Wake up at 6:00 AM" />
+      <label class="settings-label">Icon / Emoji</label>
+      <input class="input-field" type="text" id="habit-icon-input" placeholder="e.g. ⏰" maxlength="4" />
+      <label class="settings-label">Category</label>
+      <select class="input-field" id="habit-category-input">
+        <option value="health">💪 Health</option>
+        <option value="mind">🧠 Mind</option>
+        <option value="productivity">🎯 Productivity</option>
+        <option value="social">👥 Social</option>
+        <option value="finance">💰 Finance</option>
+        <option value="other">✨ Other</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="habit-modal-cancel">Cancel</button>
+      <button class="btn-primary" id="habit-modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast hidden" id="toast">
+  <span id="toast-msg">Saved!</span>
+</div>
+
+<!-- Floating Quick-Add -->
+<button class="fab" id="fab-btn" title="Quick add habit (N)">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<script src="script.js"></script>
+</body>
+</html>
